@@ -1,6 +1,7 @@
 package com.adaolimadev.sesc.entity;
 
 import com.adaolimadev.sesc.enums.Situacao;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -24,6 +25,7 @@ public class Atividade {
 
 
     @OneToMany(mappedBy = "atividade")
+    @JsonIgnore
     private List<Inscricao> inscricoes;
 
     public Atividade(){

@@ -1,6 +1,7 @@
 package com.adaolimadev.sesc.entity;
 
 import com.adaolimadev.sesc.enums.Situacao;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -31,6 +32,7 @@ public class Participante {
 
     //"O relacionamento é controlado pelo atributo participante que existe na classe Inscricao."
     @OneToMany(mappedBy = "participante")
+    @JsonIgnore
     private List<Inscricao> inscricoes;
 
     public Long getIdParticipante() {

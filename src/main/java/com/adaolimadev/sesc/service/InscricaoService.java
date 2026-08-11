@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class InscricaoService {
@@ -47,6 +48,19 @@ public class InscricaoService {
 
         return repository.save(i);
     }
+
+    public List<Inscricao> listar (){
+
+        return repository.findAll();
+    }
+
+    public Inscricao buscarPorId(Long id) {
+        return repository.findById(id)
+                .orElseThrow(
+                        () -> new RuntimeException("Inscrição não encontrada!")
+                );
+    }
+
 
     public void cancelar (Long idParticipante, Long idAtividade){
 
