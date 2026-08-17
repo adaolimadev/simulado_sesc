@@ -1,6 +1,6 @@
 package com.adaolimadev.sesc.controller;
 
-import com.adaolimadev.sesc.entity.Atividade;
+import com.adaolimadev.sesc.dto.AtividadeDTO;
 import com.adaolimadev.sesc.service.AtividadeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,24 +18,23 @@ public class AtividadeController {
     }
 
     @PostMapping
-    public ResponseEntity <Atividade> criar (@RequestBody Atividade a){
-        Atividade novaAtividade = service.criar(a);
-        return ResponseEntity.ok(novaAtividade);
+    public ResponseEntity <AtividadeDTO> criar (@RequestBody AtividadeDTO dto){
+        return ResponseEntity.ok(service.criar(dto));
     }
 
     @GetMapping
-    public ResponseEntity <List<Atividade>> listar(){
+    public ResponseEntity <List<AtividadeDTO>> listar(){
         return ResponseEntity.ok(service.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity <Atividade> buscarPorId(@PathVariable Long id){
+    public ResponseEntity <AtividadeDTO> buscarPorId(@PathVariable Long id){
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Atividade> atualizar(@PathVariable Long id, @RequestBody Atividade a){
-        return ResponseEntity.ok(service.atualizar(a, id));
+    public ResponseEntity<AtividadeDTO> atualizar(@PathVariable Long id, @RequestBody AtividadeDTO dto){
+        return ResponseEntity.ok(service.atualizar(dto, id));
     }
 
     @PatchMapping("/{id}/inativar")

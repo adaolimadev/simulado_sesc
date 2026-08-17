@@ -1,5 +1,6 @@
 package com.adaolimadev.sesc.service;
 
+import com.adaolimadev.sesc.dto.InscricaoDTO;
 import com.adaolimadev.sesc.entity.Atividade;
 import com.adaolimadev.sesc.entity.Inscricao;
 import com.adaolimadev.sesc.entity.Participante;
@@ -27,7 +28,7 @@ public class InscricaoService {
         this.participanteRepository = pr;
     }
 
-    public Inscricao criar (Long idParticipante, Long idAtividade){
+    public InscricaoDTO criar (Long idParticipante, Long idAtividade){
 
         Participante p = participanteRepository.findById(idParticipante).orElseThrow(
                 () -> new RuntimeException("Participante não encontrado!")
@@ -39,26 +40,35 @@ public class InscricaoService {
 
         validarInscricao(a,p,idAtividade,idParticipante);
 
-        Inscricao i = new Inscricao();
+        Inscricao novaInscricao = new Inscricao();
 
-        i.setAtividade(a);
-        i.setParticipante(p);
-        i.setDataHoraInscricao(LocalDateTime.now());
-        i.setSituacao(SituacaoInscricao.ATIVA);
+        novaInscricao.setParticipante(p);
+        novaInscricao.setAtividade(a);
+        novaInscricao.setDataHoraInscricao(LocalDateTime.now());
+        novaInscricao.setSituacao(SituacaoInscricao.ATIVA);
 
-        return repository.save(i);
+        Inscricao inscricaoSalva = repository.save(novaInscricao);
+
+        //InscricaoDTO dto = new InscricaoDTO();
+        //return dto.fromEntity(inscricaoSalva);
+
+        return  InscricaoDTO.fromEntity(inscricaoSalva);
     }
 
-    public List<Inscricao> listar (){
+    public List<InscricaoDTO> listar (){
 
-        return repository.findAll();
+        return repository.findAll()
+                .stream()
+                .map(InscricaoDTO::fromEntity)
+                .toList();
     }
 
-    public Inscricao buscarPorId(Long id) {
-        return repository.findById(id)
+    public InscricaoDTO buscarPorId(Long id) {
+        Inscricao inscricao =  repository.findById(id)
                 .orElseThrow(
                         () -> new RuntimeException("Inscrição não encontrada!")
                 );
+        return InscricaoDTO.fromEntity(inscricao);
     }
 
 

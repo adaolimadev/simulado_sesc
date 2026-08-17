@@ -2,6 +2,7 @@ package com.adaolimadev.sesc.service;
 //O que deveria acontecer se tentarmos inativar uma atividade que possui inscrições ativas?
 //R: Acredito que deva dar uma mensagem dizendo que existem inscricoes ativas, entao fluxo correto é cancelar as inscricoes antes de inativar a atividade
 
+import com.adaolimadev.sesc.dto.AtividadeDTO;
 import com.adaolimadev.sesc.entity.Atividade;
 import com.adaolimadev.sesc.enums.Situacao;
 import com.adaolimadev.sesc.enums.SituacaoInscricao;
@@ -24,43 +25,52 @@ public class AtividadeService {
         this.inscricaoRepository = ir;
     }
 
-    public Atividade  criar (Atividade a){
+    public AtividadeDTO criar (AtividadeDTO dto){
 
-        validarAtividade(a);
+        validarAtividade(dto);
 
-        a.setSituacao(Situacao.ATIVA);
+        Atividade novaAtividade = dto.toEntity();
+        novaAtividade.setSituacao(Situacao.ATIVA);
+        Atividade atividadeSalva = repository.save(novaAtividade);
 
-        return repository.save(a);
+        return  AtividadeDTO.fromEntity(atividadeSalva);
     }
 
-    public List<Atividade> listar (){
-        return repository.findAll();
+    public List<AtividadeDTO> listar (){
+
+        return repository.findAll()
+                .stream()
+                .map(AtividadeDTO::fromEntity)
+                .toList();
     }
 
-    public Atividade buscarPorId(Long id){
-        return  repository.findById(id).orElseThrow(
-                () -> new RuntimeException("Atividade não encontrada!")
-        );
+    public AtividadeDTO buscarPorId(Long id){
+        Atividade atividade = repository.findById(id)
+                .orElseThrow(
+                        ()->new RuntimeException("Atividade não encontrada")
+                );
+        return  AtividadeDTO.fromEntity(atividade);
     }
 
-    public Atividade atualizar (Atividade a, Long id){
-        Atividade atividade = buscarPorId(id);
+    public AtividadeDTO atualizar (AtividadeDTO dto, Long id){
+        Atividade atividade = repository.findById(id).orElseThrow(()->new RuntimeException("Atividade não encontrada"));
 
-        validarAtividade(a);
+        validarAtividade(dto);
 
-        atividade.setNome(a.getNome());
-        atividade.setDescricao(a.getDescricao());
-        atividade.setQuantidadeVagas(a.getQuantidadeVagas());
-        atividade.setDataHoraInicio(a.getDataHoraInicio());
-        atividade.setDataHoraFinal(a.getDataHoraFinal());
+        atividade.setNome(dto.getNome());
+        atividade.setDescricao(dto.getDescricao());
+        atividade.setQuantidadeVagas(dto.getQuantidadeVagas());
+        atividade.setDataHoraInicio(dto.getDataHoraInicio());
+        atividade.setDataHoraFinal(dto.getDataHoraFinal());
 
+        Atividade atividadeSalva = repository.save(atividade);
 
-        return repository.save(atividade);
+        return AtividadeDTO.fromEntity(atividadeSalva);
     }
 
     public void inativar(Long id){
 
-        Atividade a = buscarPorId(id);
+        Atividade atividade = repository.findById(id).orElseThrow(()->new RuntimeException("Atividade não encontrada"));
 
         long quantidadeInscricoes = inscricaoRepository.countByAtividadeIdAtividadeAndSituacao(id, SituacaoInscricao.ATIVA);
 
@@ -69,11 +79,11 @@ public class AtividadeService {
         }
 
 
-        a.setSituacao(Situacao.INATIVA);
-        repository.save(a);
+        atividade.setSituacao(Situacao.INATIVA);
+        repository.save(atividade);
     }
 
-    private void validarAtividade(Atividade a ){
+    private void validarAtividade(AtividadeDTO a ){
         if (a.getQuantidadeVagas() == null || a.getQuantidadeVagas() <= 0) {
             throw new RuntimeException(
                     "A quantidade de vagas deve ser maior que zero!"

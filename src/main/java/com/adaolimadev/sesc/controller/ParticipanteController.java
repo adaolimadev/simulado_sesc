@@ -1,5 +1,6 @@
 package com.adaolimadev.sesc.controller;
 
+import com.adaolimadev.sesc.dto.ParticipanteDTO;
 import com.adaolimadev.sesc.entity.Participante;
 import com.adaolimadev.sesc.service.ParticipanteService;
 import org.springframework.http.ResponseEntity;
@@ -17,24 +18,23 @@ public class ParticipanteController {
     }
 
     @PostMapping
-    public ResponseEntity<Participante> criar (@RequestBody Participante p){
-        Participante novoParticipante = service.criar(p);
-        return ResponseEntity.ok(novoParticipante);
+    public ResponseEntity<ParticipanteDTO> criar( @RequestBody ParticipanteDTO dto){
+        return ResponseEntity.ok(service.criar(dto));
     }
 
     @GetMapping
-    public ResponseEntity <List<Participante>> listar(){
-        return  ResponseEntity.ok(service.listar());
+   public ResponseEntity<List<ParticipanteDTO>> listar(){
+        return ResponseEntity.ok(service.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Participante> buscarPorId(@PathVariable Long id){
+    public ResponseEntity<ParticipanteDTO> buscarPorId(@PathVariable Long id){
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Participante> atualizar(@PathVariable Long id, @RequestBody Participante p){
-        return ResponseEntity.ok(service.atualizar(p, id));
+    public ResponseEntity<ParticipanteDTO> atualizar(@PathVariable Long id, @RequestBody ParticipanteDTO dto){
+        return ResponseEntity.ok(service.atualizar(dto, id));
     }
 
     @PatchMapping("/{id}/inativar")

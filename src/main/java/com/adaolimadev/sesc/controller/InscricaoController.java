@@ -1,5 +1,6 @@
 package com.adaolimadev.sesc.controller;
 
+import com.adaolimadev.sesc.dto.InscricaoDTO;
 import com.adaolimadev.sesc.entity.Inscricao;
 import com.adaolimadev.sesc.service.InscricaoService;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +19,9 @@ public class InscricaoController {
     }
 
     @PostMapping("/participante/{idParticipante}/atividade/{idAtividade}")
-    public ResponseEntity<Inscricao> criar(@PathVariable Long idParticipante, @PathVariable Long idAtividade) {
+    public ResponseEntity<InscricaoDTO> criar(@PathVariable Long idParticipante, @PathVariable Long idAtividade) {
 
-        Inscricao novaInscricao = service.criar(idParticipante, idAtividade);
+        InscricaoDTO novaInscricao = service.criar(idParticipante, idAtividade);
 
         return ResponseEntity.ok(novaInscricao);
     }
@@ -34,13 +35,13 @@ public class InscricaoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Inscricao>> listar(){
+    public ResponseEntity<List<InscricaoDTO>> listar(){
         return ResponseEntity.ok(service.listar());
     }
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Inscricao> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<InscricaoDTO> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 }

@@ -1,5 +1,6 @@
 package com.adaolimadev.sesc.service;
 
+import com.adaolimadev.sesc.dto.ParticipanteDTO;
 import com.adaolimadev.sesc.entity.Participante;
 import com.adaolimadev.sesc.enums.Situacao;
 import com.adaolimadev.sesc.enums.SituacaoInscricao;
@@ -24,48 +25,61 @@ public class ParticipanteService {
 
 
 
-    public Participante criar (Participante p) {
+    public ParticipanteDTO criar(ParticipanteDTO dto){
 
-        validarCriarParticipante(p);
-        p.setSituacao(Situacao.ATIVA);
-
-        return repository.save(p);
-
-    }
-
-    public List<Participante>  listar (){
-        return repository.findAll();
-    }
-
-    public Participante buscarPorId(Long id){
-        return repository.findById(id).orElseThrow(
-                ()-> new RuntimeException("Participante não encontrado!")
-        );
+        validarCriarParticipante(dto);
+        Participante participante = dto.toEntity();
+        participante.setSituacao(Situacao.ATIVA);
+        Participante participanteSalvo = repository.save(participante);
+        return ParticipanteDTO.fromEntity(participanteSalvo);
 
     }
 
+    public List<ParticipanteDTO> listar() {
+
+        return repository.findAll()
+                .stream()
+                .map(ParticipanteDTO::fromEntity)
+                .toList();
+    }
+
+   public ParticipanteDTO buscarPorId(Long id){
+        Participante participante = repository.findById(id)
+                .orElseThrow(
+                        ()-> new RuntimeException("Participante não encontrado!")
+                );
+        return ParticipanteDTO.fromEntity(participante);
+   }
 
 
-    public Participante atualizar(Participante p, Long id){
-        Participante participante = buscarPorId(id);
 
-        validarAtualizarParticipante(p, id);
+    public ParticipanteDTO atualizar(ParticipanteDTO dto, Long id){
 
-        participante.setNome(p.getNome());
-        participante.setEmail(p.getEmail());
-        participante.setCpf(p.getCpf());
-        participante.setTelefone(p.getTelefone());
-        participante.setDataNascimento(p.getDataNascimento());
+        Participante participante = repository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Participante não encontrado!")
+                );
+
+        validarAtualizarParticipante(dto, id);
+
+        participante.setNome(dto.getNome());
+        participante.setEmail(dto.getEmail());
+        participante.setCpf(dto.getCpf());
+        participante.setTelefone(dto.getTelefone());
+        participante.setDataNascimento(dto.getDataNascimento());
 
 
-
-        return repository.save(participante);
+        Participante participanteSalvo = repository.save(participante);
+        return ParticipanteDTO.fromEntity(participanteSalvo);
 
     }
 
     public void inativar (Long id){
         //Participante p = repository.findById(id).orElseThrow(()-> new RuntimeException("Participante não encontrado!"));
-        Participante p = buscarPorId(id);
+        Participante p = repository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Participante não encontrado!")
+                );
 
         validarInativarParticipante(id);
 
@@ -74,7 +88,7 @@ public class ParticipanteService {
 
     }
 
-    private void validarAtualizarParticipante(Participante p, Long id) {
+    private void validarAtualizarParticipante(ParticipanteDTO p, Long id) {
         //Fazer validacao do cpf e email se ele ja existir no banco de dados
         if(repository.existsByCpfAndIdParticipanteNot(p.getCpf(), id)){
             throw new RuntimeException("Cpf já cadastrado!");
@@ -101,7 +115,7 @@ public class ParticipanteService {
     }
 
 
-    private void validarCriarParticipante(Participante p){
+    private void validarCriarParticipante(ParticipanteDTO p){
         if(repository.existsByCpf(p.getCpf())){
             throw new RuntimeException("Cpf já cadastrado!");
         }
